@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-do Weihnachtsmarkt</title>
+<style>
+:root{--navy:#1e3a5f;--bg:#f4f6fa;--line:#d6dde8;--ok:#2e8b57}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#1b2430}
+main{max-width:680px;margin:0 auto;padding:1rem}
+header{display:flex;align-items:center;justify-content:space-between;margin:.5rem 0 1rem}
+h1{margin:0;font-size:1.6rem;color:var(--navy)}
+#status{font-size:.8rem;color:#667}
+#status.err{color:#b00020}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:.35rem .7rem;color:var(--navy)}
+form{display:flex;gap:.5rem;margin-bottom:1rem}
+form input{min-width:0;flex:1;padding:.7rem .9rem;border:1px solid var(--line);border-radius:10px;font:inherit}
+form button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 1.1rem;font-size:1.3rem}
+#who{flex:0 0 9.5rem!important}
+.chip{flex:none;background:#e3ebf6;color:var(--navy);border-radius:999px;padding:.15rem .65rem;font-size:.8rem;cursor:pointer;border:0}
+.chip.none{background:none;border:1px dashed var(--line);color:#8a94a3}
+#flt{padding:.3rem .5rem;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--navy);background:#fff}
+.bar{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;font-size:.85rem;color:#667}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin-bottom:.45rem}
+li input[type=checkbox]{width:1.35rem;height:1.35rem;accent-color:var(--ok);flex:none}
+li span{flex:1;word-break:break-word;outline:none}
+li.done span{text-decoration:line-through;color:#8a94a3}
+li .del{background:none;border:0;color:#a0a8b5;font-size:1.2rem}
+li .del:hover{color:#b00020}
+h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:#667;margin:1.3rem 0 .5rem}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;font-size:.85rem;color:#667}
+dialog{border:0;border-radius:14px;padding:1.3rem;max-width:420px;width:92%}
+dialog label{display:block;font-size:.85rem;margin:.6rem 0 .2rem}
+dialog input{width:100%;padding:.5rem;border:1px solid var(--line);border-radius:8px;font:inherit}
+dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>To-do Weihnachtsmarkt</h1>
+  <div><span id="status"></span> <button class="ghost" id="cfg">GitHub-Token …</button></div>
+</header>
+<form id="f"><input id="in" placeholder="Neue Aufgabe …" autocomplete="off"><input id="who" list="names" placeholder="Zuständig" autocomplete="off"><datalist id="names"></datalist><button aria-label="Hinzufügen">+</button></form>
+<div class="bar">Zuständig: <select id="flt"></select></div>
+<h2>Offen</h2><ul id="open"></ul>
+<h2>Erledigt</h2><ul id="done"></ul>
+<div class="foot"><span id="count"></span><button class="ghost" id="clear">Erledigte löschen</button></div>
+
+<dialog id="dlg">
+  <b>Synchronisation mit GitHub</b>
+  <p style="font-size:.85rem;color:#556">Der Token (Fine-grained, nur dieses Repo, Berechtigung „Contents: Read and write") wird nur in diesem Browser gespeichert.</p>
+  <label>Repo (Besitzer/Name)</label><input id="repo" value="johnschulze/weihnachtsmarkt">
+  <label>Token</label><input id="tok" type="password" placeholder="github_pat_…">
+  <div class="row"><button class="ghost" id="cancel">Abbrechen</button><button class="ghost" id="save" style="background:var(--navy);color:#fff">Speichern</button></div>
+</dialog>
+</main>
+<script>
+const LS='todo-pad-v1', CFG='todo-pad-cfg';
+const $=id=>document.getElementById(id);
+let state={items:[],updated:0}, sha=null, timer=null;
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+const cfg=()=>{try{return JSON.parse(store.get(CFG)||'{}')}catch(e){return {}}};
+const setStatus=(t,err)=>{$('status').textContent=t;$('status').className=err?'err':''};
+
+function load(){try{const s=JSON.parse(store.get(LS));if(s&&s.items)state=s}catch(e){}}
+function persist(){state.updated=Date.now();store.set(LS,JSON.stringify(state));render();clearTimeout(timer);timer=setTimeout(push,800)}
+
+const api=()=>{const c=cfg();return c.repo&&c.token?`https://api.github.com/repos/${c.repo}/contents/todos.json`:null};
+const hdr=()=>({Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json'});
+const enc=s=>btoa(unescape(encodeURIComponent(s))), dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+
+async function pull(){
+  const u=api(); if(!u){setStatus('nur lokal');return}
+  try{
+    const r=await fetch(u+'?t='+Date.now(),{headers:hdr()});
+    if(r.status===404){sha=null;await push();return}
+    if(!r.ok)throw new Error(r.status);
+    const j=await r.json(); sha=j.sha;
+    const remote=JSON.parse(dec(j.content));
+    if((remote.updated||0)>state.updated){state=remote;store.set(LS,JSON.stringify(state));render()}
+    else if(state.updated>(remote.updated||0)){await push()}
+    setStatus('synchronisiert');
+  }catch(e){setStatus('Sync-Fehler '+e.message,true)}
+}
+async function push(){
+  const u=api(); if(!u)return;
+  try{
+    setStatus('speichert …');
+    const body={message:'to-do aktualisiert',content:enc(JSON.stringify(state,null,1))};
+    if(sha)body.sha=sha;
+    let r=await fetch(u,{method:'PUT',headers:hdr(),body:JSON.stringify(body)});
+    if(r.status===409||r.status===422){await pull();return}
+    if(!r.ok)throw new Error(r.status);
+    sha=(await r.json()).content.sha; setStatus('synchronisiert');
+  }catch(e){setStatus('Sync-Fehler '+e.message,true)}
+}
+
+function row(it){
+  const li=document.createElement('li'); if(it.done)li.className='done';
+  const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=it.done;
+  cb.onchange=()=>{it.done=cb.checked;persist()};
+  const sp=document.createElement('span'); sp.textContent=it.text; sp.contentEditable='true';
+  sp.onblur=()=>{const t=sp.textContent.trim();if(t&&t!==it.text){it.text=t;persist()}else sp.textContent=it.text};
+  sp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sp.blur()}};
+  const d=document.createElement('button'); d.className='del'; d.textContent='×'; d.setAttribute('aria-label','Löschen');
+  d.onclick=()=>{state.items=state.items.filter(x=>x!==it);persist()};
+  const ch=document.createElement('button'); ch.type='button';
+  ch.className='chip'+(it.who?'':' none'); ch.textContent=it.who||'+ zuständig';
+  ch.onclick=()=>{const v=prompt('Zuständig (leer = niemand):',it.who||'');if(v!==null){it.who=v.trim();persist()}};
+  li.append(cb,sp,ch,d); return li;
+}
+let filter='';
+function render(){
+  const names=[...new Set(state.items.map(i=>i.who).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
+  $('names').replaceChildren(...names.map(n=>{const o=document.createElement('option');o.value=n;return o}));
+  if(filter&&filter!=='__none'&&!names.includes(filter))filter='';
+  const fl=$('flt'); fl.replaceChildren(...[['','alle'],...names.map(n=>[n,n]),['__none','ohne Zuständigen']].map(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;o.selected=v===filter;return o}));
+  const vis=i=>!filter||(filter==='__none'?!i.who:i.who===filter);
+  $('open').replaceChildren(...state.items.filter(i=>!i.done&&vis(i)).map(row));
+  $('done').replaceChildren(...state.items.filter(i=>i.done&&vis(i)).map(row));
+  const o=state.items.filter(i=>!i.done).length;
+  $('count').textContent=o+' offen, '+(state.items.length-o)+' erledigt';
+}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('in').value.trim();if(!t)return;
+  state.items.unshift({id:Date.now(),text:t,who:$('who').value.trim(),done:false});$('in').value='';persist()};
+$('flt').onchange=()=>{filter=$('flt').value;render()};
+$('clear').onclick=()=>{state.items=state.items.filter(i=>!i.done);persist()};
+$('cfg').onclick=()=>{const c=cfg();$('repo').value=c.repo||'johnschulze/weihnachtsmarkt';$('tok').value=c.token||'';$('dlg').showModal()};
+$('cancel').onclick=()=>$('dlg').close();
+$('save').onclick=()=>{store.set(CFG,JSON.stringify({repo:$('repo').value.trim(),token:$('tok').value.trim()}));$('dlg').close();sha=null;pull()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+load();render();pull();
+</script>
+</body>
+</html>
