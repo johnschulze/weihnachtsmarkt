@@ -1,6 +1,12 @@
 {
  "items": [
   {
+   "id": 1796661007961,
+   "text": "Liste an Klassenlehrer für Essen/5€",
+   "who": "John",
+   "done": false
+  },
+  {
    "id": 1796660786474,
    "text": "Spiele? (Henning?)",
    "who": "beide",
@@ -55,7 +61,7 @@
    "done": false
   }
  ],
- "updated": 1796660786474,
+ "updated": 1796661007961,
  "notes": [
   {
    "id": 1796660434949,
