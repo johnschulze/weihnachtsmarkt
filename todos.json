@@ -1,4 +1,93 @@
 {
- "items": [],
- "updated": 0
+ "items": [
+  {
+   "id": 1796660786474,
+   "text": "Spiele? (Henning?)",
+   "who": "beide",
+   "done": false
+  },
+  {
+   "id": 1796660763931,
+   "text": "Kaffee anbieten? (French Press aus LZ und John)",
+   "who": "beide",
+   "done": false
+  },
+  {
+   "id": 1796660723008,
+   "text": "Spotify playlist mit nicht so schlimmer Weihnachtsmusik",
+   "who": "beide",
+   "done": false
+  },
+  {
+   "id": 1796660636044,
+   "text": "Info an Daniel, Henning, Isabel",
+   "who": "",
+   "done": false
+  },
+  {
+   "id": 1796659757336,
+   "text": "LK Sek1 einladen",
+   "who": "Janine",
+   "done": false
+  },
+  {
+   "id": 1796659656729,
+   "text": "Sven: Tannengrün",
+   "who": "Janine",
+   "done": false
+  },
+  {
+   "id": 1796659635486,
+   "text": "Henrik: Singen 11.15h?",
+   "who": "John",
+   "done": false
+  },
+  {
+   "id": 1796659622281,
+   "text": "Steffen: BT box, Tischdecken, Einweggeschirr, Servietten, Glühweinkocher, Verstärker E-Piano",
+   "who": "John",
+   "done": false
+  },
+  {
+   "id": 1796659555106,
+   "text": "Besprechung Fr. Hoffmann 8.12.",
+   "who": "John",
+   "done": false
+  }
+ ],
+ "updated": 1796660786474,
+ "notes": [
+  {
+   "id": 1796660434949,
+   "v": "Aufbau 2. Stunde 10T2, Abbau 5. Stunde 10T1"
+  },
+  {
+   "id": 1796660479447,
+   "v": "Singen Henrik 11.15"
+  },
+  {
+   "id": 1796660489158,
+   "v": "Dauer 9.30-11.30"
+  },
+  {
+   "id": 1796660506247,
+   "v": "Essen 1. Tag ins LZ"
+  },
+  {
+   "id": 1796660531319,
+   "v": "5€ pro Essen (Erstattung) oder 5€ Beitrag"
+  },
+  {
+   "id": 1796660538663,
+   "v": "Restkasse für Abschlussfeier"
+  },
+  {
+   "id": 1796660605796,
+   "v": "kein Fertiggebäck!"
+  },
+  {
+   "id": 1796660677269,
+   "v": "Deko: Raum 09"
+  }
+ ]
 }
