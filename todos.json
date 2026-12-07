@@ -1,6 +1,12 @@
 {
  "items": [
   {
+   "id": 1796661318669,
+   "text": "Einkauf Do. Nachmittag",
+   "who": "John",
+   "done": false
+  },
+  {
    "id": 1796661007961,
    "text": "Liste an Klassenlehrer für Essen/5€",
    "who": "John",
@@ -61,7 +67,7 @@
    "done": false
   }
  ],
- "updated": 1796661309170,
+ "updated": 1796661318670,
  "notes": [
   {
    "id": 1796660434949,
