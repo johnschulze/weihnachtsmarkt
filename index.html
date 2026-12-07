@@ -8,14 +8,14 @@
 :root{--navy:#1e3a5f;--bg:#f4f6fa;--line:#d6dde8;--ok:#2e8b57}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:#1b2430}
-main{max-width:680px;margin:0 auto;padding:1rem}
+main{max-width:1100px;margin:0 auto;padding:1rem}
 header{display:flex;align-items:center;justify-content:space-between;margin:.5rem 0 1rem}
 h1{margin:0;font-size:1.6rem;color:var(--navy)}
 #status{font-size:.8rem;color:#667}
 #status.err{color:#b00020}
 button{font:inherit;cursor:pointer}
 .ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:.35rem .7rem;color:var(--navy)}
-form{display:flex;gap:.5rem;margin-bottom:1rem}
+form{display:flex;min-width:0;gap:.5rem;margin-bottom:1rem}
 form input{min-width:0;flex:1;padding:.7rem .9rem;border:1px solid var(--line);border-radius:10px;font:inherit}
 form button{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 1.1rem;font-size:1.3rem}
 #who{flex:0 0 9.5rem!important}
@@ -38,6 +38,20 @@ li .clip:hover{color:var(--navy)}
 .file a:hover{text-decoration:underline}
 .file button{background:none;border:0;color:#a0a8b5;cursor:pointer;font-size:.95rem;padding:0 .3rem}
 .file button:hover{color:#b00020}
+.cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.rem{position:sticky;top:1rem}
+.rem h2,.todo h2:first-of-type{margin-top:.2rem}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.rem{position:static}}
+#notes{margin-bottom:.4rem}
+.note{display:flex;flex-wrap:wrap;gap:.1rem .7rem;align-items:baseline;background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:.55rem .8rem;margin-bottom:.4rem}
+.note .v{flex:1 1 0;min-width:0;outline:none;white-space:pre-wrap;word-break:break-word}
+.note .del{background:none;border:0;color:#a0a8b5;font-size:1.2rem}
+.note .del:hover{color:#b00020}
+.note:empty{display:none}
+#nf{margin:.2rem 0 0}
+#nf{flex-wrap:wrap}
+#nf input#nv{flex:1 1 0}
+#nf button{padding:.6rem 1rem}
 h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:#667;margin:1.3rem 0 .5rem}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;font-size:.85rem;color:#667}
 dialog{border:0;border-radius:14px;padding:1.3rem;max-width:420px;width:92%}
@@ -52,11 +66,17 @@ dialog .row{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem}
   <h1>To-do Weihnachtsmarkt</h1>
   <div><span id="status"></span> <button class="ghost" id="cfg">GitHub-Token …</button></div>
 </header>
+<div class="cols"><section class="todo">
 <form id="f"><input id="in" placeholder="Neue Aufgabe …" autocomplete="off"><input id="who" list="names" placeholder="Zuständig" autocomplete="off"><datalist id="names"></datalist><button aria-label="Hinzufügen">+</button></form>
 <div class="bar">Zuständig: <select id="flt"></select></div>
 <h2>Offen</h2><ul id="open"></ul>
 <h2>Erledigt</h2><ul id="done"></ul>
 <div class="foot"><span id="count"></span><button class="ghost" id="clear">Erledigte löschen</button></div>
+</section>
+<aside class="rem">
+<h2>Remember</h2><div id="notes"></div>
+<form id="nf"><input id="nv" placeholder="z. B. Feier: Fr 12.–So 14.12., 11–20 Uhr" autocomplete="off"><button aria-label="Notiz hinzufügen">+</button></form>
+</aside></div>
 
 <dialog id="dlg">
   <b>Synchronisation mit GitHub</b>
@@ -166,8 +186,19 @@ function row(it){
   }
   return li;
 }
+function noteRow(n){
+  const d=document.createElement('div'); d.className='note';
+  const v=document.createElement('span'); v.className='v'; v.textContent=n.v; v.contentEditable='true';
+  v.onblur=()=>{const t=v.textContent.trim();if(!t){v.textContent=n.v;return}if(t!==n.v){n.v=t;persist()}};
+  v.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();v.blur()}};
+  const x=document.createElement('button'); x.className='del'; x.textContent='×'; x.setAttribute('aria-label','Löschen');
+  x.onclick=()=>{state.notes=state.notes.filter(y=>y!==n);persist()};
+  d.append(v,x); return d;
+}
 let filter='';
 function render(){
+  state.notes=state.notes||[];
+  $('notes').replaceChildren(...state.notes.map(noteRow));
   const names=[...new Set(state.items.map(i=>i.who).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'de'));
   $('names').replaceChildren(...names.map(n=>{const o=document.createElement('option');o.value=n;return o}));
   if(filter&&filter!=='__none'&&!names.includes(filter))filter='';
@@ -180,6 +211,8 @@ function render(){
 }
 $('f').onsubmit=e=>{e.preventDefault();const t=$('in').value.trim();if(!t)return;
   state.items.unshift({id:Date.now(),text:t,who:$('who').value.trim(),done:false});$('in').value='';persist()};
+$('nf').onsubmit=e=>{e.preventDefault();const v=$('nv').value.trim();if(!v)return;
+  (state.notes=state.notes||[]).push({id:Date.now(),v});$('nv').value='';persist()};
 $('flt').onchange=()=>{filter=$('flt').value;render()};
 $('clear').onclick=()=>{state.items.filter(i=>i.done).forEach(i=>(i.files||[]).forEach(f=>removeFile(f.path)));state.items=state.items.filter(i=>!i.done);persist()};
 $('cfg').onclick=()=>{const c=cfg();$('repo').value=c.repo||'johnschulze/weihnachtsmarkt';$('tok').value=c.token||'';$('dlg').showModal()};
