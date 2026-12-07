@@ -24,12 +24,20 @@ form button{background:var(--navy);color:#fff;border:0;border-radius:10px;paddin
 #flt{padding:.3rem .5rem;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--navy);background:#fff}
 .bar{display:flex;align-items:center;gap:.5rem;margin-bottom:.3rem;font-size:.85rem;color:#667}
 ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin-bottom:.45rem}
+li{flex-wrap:wrap;display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin-bottom:.45rem}
 li input[type=checkbox]{width:1.35rem;height:1.35rem;accent-color:var(--ok);flex:none}
 li span{flex:1;word-break:break-word;outline:none}
 li.done span{text-decoration:line-through;color:#8a94a3}
 li .del{background:none;border:0;color:#a0a8b5;font-size:1.2rem}
 li .del:hover{color:#b00020}
+li .clip{background:none;border:0;font-size:1.05rem;color:#8a94a3;padding:0 .2rem}
+li .clip:hover{color:var(--navy)}
+.files{flex-basis:100%;padding-left:2.05rem;display:flex;flex-wrap:wrap;gap:.35rem}
+.file{display:inline-flex;align-items:center;gap:.3rem;background:#f0f3f8;border:1px solid var(--line);border-radius:8px;padding:.15rem .2rem .15rem .55rem;font-size:.82rem}
+.file a{color:var(--navy);text-decoration:none;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file a:hover{text-decoration:underline}
+.file button{background:none;border:0;color:#a0a8b5;cursor:pointer;font-size:.95rem;padding:0 .3rem}
+.file button:hover{color:#b00020}
 h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:#667;margin:1.3rem 0 .5rem}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;font-size:.85rem;color:#667}
 dialog{border:0;border-radius:14px;padding:1.3rem;max-width:420px;width:92%}
@@ -73,7 +81,33 @@ function load(){try{const s=JSON.parse(store.get(LS));if(s&&s.items)state=s}catc
 function persist(){state.updated=Date.now();store.set(LS,JSON.stringify(state));render();clearTimeout(timer);timer=setTimeout(push,800)}
 
 const api=()=>{const c=cfg();return c.repo&&c.token?`https://api.github.com/repos/${c.repo}/contents/todos.json`:null};
+const base=()=>{const c=cfg();return c.repo&&c.token?`https://api.github.com/repos/${c.repo}/contents/`:null};
 const hdr=()=>({Authorization:'Bearer '+cfg().token,Accept:'application/vnd.github+json'});
+const MAXMB=10;
+function fileToB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f)})}
+async function uploadFiles(it,list){
+  const b=base(); if(!b){alert('Zum Hochladen zuerst den GitHub-Token eintragen.');return}
+  for(const f of list){
+    if(f.size>MAXMB*1048576){alert(f.name+' ist größer als '+MAXMB+' MB.');continue}
+    try{
+      setStatus('lädt hoch: '+f.name);
+      const safe=f.name.replace(/[^\w.\-]+/g,'_');
+      const path='attachments/'+it.id+'-'+Date.now()+'-'+safe;
+      const r=await fetch(b+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',headers:hdr(),body:JSON.stringify({message:'Anhang '+f.name,content:await fileToB64(f)})});
+      if(!r.ok)throw new Error(r.status);
+      (it.files=it.files||[]).push({name:f.name,path});
+      persist();
+    }catch(e){setStatus('Upload-Fehler '+e.message,true)}
+  }
+}
+async function removeFile(path){
+  const b=base(); if(!b)return;
+  try{
+    const u=b+path.split('/').map(encodeURIComponent).join('/');
+    const g=await fetch(u,{headers:hdr()}); if(!g.ok)return;
+    await fetch(u,{method:'DELETE',headers:hdr(),body:JSON.stringify({message:'Anhang entfernt',sha:(await g.json()).sha})});
+  }catch(e){}
+}
 const enc=s=>btoa(unescape(encodeURIComponent(s))), dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
 
 async function pull(){
@@ -110,11 +144,27 @@ function row(it){
   sp.onblur=()=>{const t=sp.textContent.trim();if(t&&t!==it.text){it.text=t;persist()}else sp.textContent=it.text};
   sp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sp.blur()}};
   const d=document.createElement('button'); d.className='del'; d.textContent='×'; d.setAttribute('aria-label','Löschen');
-  d.onclick=()=>{state.items=state.items.filter(x=>x!==it);persist()};
+  d.onclick=()=>{(it.files||[]).forEach(f=>removeFile(f.path));state.items=state.items.filter(x=>x!==it);persist()};
+  const clip=document.createElement('button'); clip.type='button'; clip.className='clip'; clip.textContent='📎'; clip.title='Anhang hinzufügen';
+  const inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.hidden=true;
+  inp.onchange=()=>{uploadFiles(it,[...inp.files]);inp.value=''};
+  clip.onclick=()=>inp.click();
   const ch=document.createElement('button'); ch.type='button';
   ch.className='chip'+(it.who?'':' none'); ch.textContent=it.who||'+ zuständig';
   ch.onclick=()=>{const v=prompt('Zuständig (leer = niemand):',it.who||'');if(v!==null){it.who=v.trim();persist()}};
-  li.append(cb,sp,ch,d); return li;
+  li.append(cb,sp,ch,clip,d,inp);
+  if(it.files&&it.files.length){
+    const fd=document.createElement('div'); fd.className='files';
+    it.files.forEach(f=>{
+      const w=document.createElement('span'); w.className='file';
+      const a=document.createElement('a'); a.href=new URL(f.path.split('/').map(encodeURIComponent).join('/'),location.href).href; a.target='_blank'; a.rel='noopener'; a.textContent=f.name; a.title=f.name;
+      const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.title='Anhang entfernen';
+      x.onclick=()=>{if(confirm(f.name+' entfernen?')){removeFile(f.path);it.files=it.files.filter(y=>y!==f);persist()}};
+      w.append(a,x); fd.append(w);
+    });
+    li.append(fd);
+  }
+  return li;
 }
 let filter='';
 function render(){
@@ -131,7 +181,7 @@ function render(){
 $('f').onsubmit=e=>{e.preventDefault();const t=$('in').value.trim();if(!t)return;
   state.items.unshift({id:Date.now(),text:t,who:$('who').value.trim(),done:false});$('in').value='';persist()};
 $('flt').onchange=()=>{filter=$('flt').value;render()};
-$('clear').onclick=()=>{state.items=state.items.filter(i=>!i.done);persist()};
+$('clear').onclick=()=>{state.items.filter(i=>i.done).forEach(i=>(i.files||[]).forEach(f=>removeFile(f.path)));state.items=state.items.filter(i=>!i.done);persist()};
 $('cfg').onclick=()=>{const c=cfg();$('repo').value=c.repo||'johnschulze/weihnachtsmarkt';$('tok').value=c.token||'';$('dlg').showModal()};
 $('cancel').onclick=()=>$('dlg').close();
 $('save').onclick=()=>{store.set(CFG,JSON.stringify({repo:$('repo').value.trim(),token:$('tok').value.trim()}));$('dlg').close();sha=null;pull()};
