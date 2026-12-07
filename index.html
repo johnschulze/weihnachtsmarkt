@@ -186,6 +186,7 @@ $('cfg').onclick=()=>{const c=cfg();$('repo').value=c.repo||'johnschulze/weihnac
 $('cancel').onclick=()=>$('dlg').close();
 $('save').onclick=()=>{store.set(CFG,JSON.stringify({repo:$('repo').value.trim(),token:$('tok').value.trim()}));$('dlg').close();sha=null;pull()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+(function(){const m=location.hash.match(/[#&]t=([^&]+)/);if(m){store.set(CFG,JSON.stringify({repo:location.hostname.split('.')[0]+'/'+location.pathname.split('/')[1],token:decodeURIComponent(m[1])}));history.replaceState(null,'',location.pathname+location.search)}})();
 load();render();pull();
 </script>
 </body>
