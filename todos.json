@@ -1,6 +1,12 @@
 {
  "items": [
   {
+   "id": 1796721168374,
+   "text": "Rene: Technik für Singen",
+   "who": "Janine",
+   "done": false
+  },
+  {
    "id": 1796721145870,
    "text": "Gabeln, Löffel, Pappteller --> Kaufland",
    "who": "John",
@@ -73,7 +79,7 @@
    "done": false
   }
  ],
- "updated": 1796721158151,
+ "updated": 1796721168374,
  "notes": [
   {
    "id": 1796660434949,
