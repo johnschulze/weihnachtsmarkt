@@ -64,7 +64,7 @@
    "id": 1796659622281,
    "text": "Steffen: BT box, Tischdecken, Einweggeschirr, Servietten, Glühweinkocher, Verstärker E-Piano",
    "who": "John",
-   "done": false
+   "done": true
   },
   {
    "id": 1796659555106,
@@ -73,7 +73,7 @@
    "done": false
   }
  ],
- "updated": 1796721145871,
+ "updated": 1796721158151,
  "notes": [
   {
    "id": 1796660434949,
