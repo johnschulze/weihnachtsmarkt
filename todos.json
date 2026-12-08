@@ -1,6 +1,12 @@
 {
  "items": [
   {
+   "id": 1796721145870,
+   "text": "Gabeln, Löffel, Pappteller --> Kaufland",
+   "who": "John",
+   "done": false
+  },
+  {
    "id": 1796661318669,
    "text": "Einkauf Do. Nachmittag",
    "who": "beide",
@@ -67,7 +73,7 @@
    "done": false
   }
  ],
- "updated": 1796661325319,
+ "updated": 1796721145871,
  "notes": [
   {
    "id": 1796660434949,
