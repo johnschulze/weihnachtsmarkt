@@ -58,7 +58,7 @@
    "id": 1796659656729,
    "text": "Sven: Tannengrün",
    "who": "Janine",
-   "done": false
+   "done": true
   },
   {
    "id": 1796659635486,
@@ -79,7 +79,7 @@
    "done": false
   }
  ],
- "updated": 1796843668158,
+ "updated": 1796843674821,
  "notes": [
   {
    "id": 1796660434949,
