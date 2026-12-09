@@ -64,7 +64,7 @@
    "id": 1796659635486,
    "text": "Henrik: Singen 11.15h?",
    "who": "John",
-   "done": false
+   "done": true
   },
   {
    "id": 1796659622281,
@@ -79,7 +79,7 @@
    "done": false
   }
  ],
- "updated": 1796723268178,
+ "updated": 1796843668158,
  "notes": [
   {
    "id": 1796660434949,
