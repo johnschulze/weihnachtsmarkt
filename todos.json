@@ -46,7 +46,7 @@
    "id": 1796660636044,
    "text": "Info an Daniel, Henning, Isabel",
    "who": "",
-   "done": false
+   "done": true
   },
   {
    "id": 1796659757336,
@@ -79,7 +79,7 @@
    "done": false
   }
  ],
- "updated": 1796843674821,
+ "updated": 1796843676997,
  "notes": [
   {
    "id": 1796660434949,
