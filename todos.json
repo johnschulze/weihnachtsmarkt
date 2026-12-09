@@ -4,7 +4,7 @@
    "id": 1796721168374,
    "text": "Rene: Technik für Singen",
    "who": "Janine",
-   "done": false
+   "done": true
   },
   {
    "id": 1796721145870,
@@ -79,7 +79,7 @@
    "done": false
   }
  ],
- "updated": 1796843676997,
+ "updated": 1796843685021,
  "notes": [
   {
    "id": 1796660434949,
