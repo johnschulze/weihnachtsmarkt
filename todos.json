@@ -52,7 +52,7 @@
    "id": 1796659757336,
    "text": "LK Sek1 einladen",
    "who": "Janine",
-   "done": false
+   "done": true
   },
   {
    "id": 1796659656729,
@@ -79,7 +79,7 @@
    "done": false
   }
  ],
- "updated": 1796935373224,
+ "updated": 1797247612918,
  "notes": [
   {
    "id": 1796660434949,
