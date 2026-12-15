@@ -34,7 +34,7 @@
    "id": 1796660763931,
    "text": "Kaffee anbieten? (French Press aus LZ und John)",
    "who": "beide",
-   "done": false
+   "done": true
   },
   {
    "id": 1796660723008,
@@ -79,7 +79,7 @@
    "done": true
   }
  ],
- "updated": 1797247614296,
+ "updated": 1797366966030,
  "notes": [
   {
    "id": 1796660434949,
