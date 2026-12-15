@@ -22,7 +22,7 @@
    "id": 1796661007961,
    "text": "Liste an Klassenlehrer für Essen/3€",
    "who": "John",
-   "done": false
+   "done": true
   },
   {
    "id": 1796660786474,
@@ -79,7 +79,7 @@
    "done": true
   }
  ],
- "updated": 1797366966030,
+ "updated": 1797366967885,
  "notes": [
   {
    "id": 1796660434949,
